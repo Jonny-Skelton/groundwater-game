@@ -1,0 +1,37 @@
+# Calibration worksheet. Every value needs a source before it goes into a
+# sweep config. Leave value = nan until it is sourced.
+#
+# Owner: ____________
+
+[k]
+value = nan
+units = "$ per (acre-inch · ft of lift)"
+derive_from = "electricity or diesel price × pump efficiency; 1 acre-inch = 27,154 gal"
+source = ""
+
+[L0]
+value = nan
+units = "ft"
+derive_from = "typical depth to water in the study area (USGS / Nebraska DNR)"
+source = ""
+
+[price]
+value = nan
+units = "$/bu corn"
+derive_from = "USDA NASS Nebraska price received; state the year(s)"
+source = ""
+
+[yield_curve]
+# Y(q) in bu/acre at 6, 12, 18 inches applied, for each soil type.
+# Candidates: published Nebraska corn water-production functions, or
+# DSSAT runs (see the bibliography, section D).
+levels_in = [6, 12, 18]
+good_soil_bu = [nan, nan, nan]
+sandy_soil_bu = [nan, nan, nan]
+source = ""
+
+[beta]
+# Swept, not claimed. Record the physically plausible range and why.
+plausible_range = [nan, nan]
+units = "ft of extra lift per acre-inch of average pumping"
+source = ""

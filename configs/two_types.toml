@@ -1,0 +1,26 @@
+# Heterogeneous farmers: who bears the cost of a cap vs. a fee?
+# PLACEHOLDER REVENUES. Two types make the state space grow as (n/2)^4,
+# so keep N <= 20 here.
+
+[model]
+k = 0.10
+L0 = 100.0
+beta_scaling = "fixed_total"
+rebate_fee = true
+
+[[types]]
+name = "good_soil"
+share = 0.5
+revenue = { "6" = 520.0, "12" = 800.0, "18" = 920.0 }
+
+[[types]]
+name = "sandy_soil"
+share = 0.5
+revenue = { "6" = 450.0, "12" = 640.0, "18" = 700.0 }
+
+[sweep]
+N = [2, 4, 6, 10, 20]
+beta = [0.0, 4.0, 8.0, 12.0, 16.0, 20.0]
+caps = [6.0, 12.0]
+fees = "auto"
+fee_points = 31
