@@ -46,21 +46,23 @@ three levels: 1,326 states. We check every one.
 | `solver.py` | Count-based enumeration: optimum and every pure NE |
 | `policies.py` | Caps, fees, recovery, the Pigouvian fee |
 | `mixed.py` | Symmetric mixed equilibria (one type) |
-| `interaction.py` | The same game on explicit profiles, any interaction matrix B |
+| `interaction.py` | The same game on explicit profiles, any interaction matrix G, acres, per-farmer L0 |
 | `dynamics.py` | Best-response dynamics |
 | `sweep.py` | Config → CSV |
-| `spatial/` | Placeholder for the spatial extension |
+| `spatial/` | Spatial extension: Theis drawdown matrix done, solver still to come |
 
 ## How we know it's right
 
 | Test file | Checks |
 |---|---|
 | `test_worked_example.py` | The slide numbers: $62 gap, 84% cap, 100% fee, ~75% mixed, fee window 1.67–7.67 |
-| `test_potential.py` | ΔΦ = Δu for every deviation, including random symmetric B |
+| `test_potential.py` | ΔΦ = Δu for every deviation, including random acres, L0 and sparse symmetric G |
 | `test_solver_agreement.py` | Count solver = brute force; BR dynamics land on solver NE |
 | `test_pigouvian.py` | The analytic Pigouvian fee makes a symmetric optimum a NE |
 | `test_limits.py` | β = 0 and N = 1 give no gap; optimum ≥ every NE |
 | `test_gambit_crosscheck.py` | Gambit, given only raw payoff tables, finds the same equilibria |
+| `test_general_game.py` | Acres, per-farmer L0, sparse G, incremental best response |
+| `test_drawdown.py` | Theis G: two-well hand calculation, symmetry, monotonicity, truncation bound |
 
 ## Decisions to keep in mind
 

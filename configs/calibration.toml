@@ -35,3 +35,28 @@ source = ""
 plausible_range = [nan, nan]
 units = "ft of extra lift per acre-inch of average pumping"
 source = ""
+
+[T]
+value = nan
+units = "ft²/day"
+derive_from = "RRCA groundwater model or USGS aquifer tests for the study area"
+source = ""
+
+[S]
+# Statewide mean, not the study area. Replace with a local value: USGS WRI
+# 87-4044 maps specific yield for Chase, Perkins and northern Dundy counties.
+value = 0.16
+units = "dimensionless (specific yield)"
+source = "Pettijohn and Chen, USGS WRI 82-4014: 10-20% across most of Nebraska, mean 16%"
+
+[t_p]
+value = nan
+units = "days of pumping per season"
+derive_from = "irrigation season length; note Q = 3630 V / t_p assumes pumping every day"
+source = ""
+
+[r_eff]
+value = nan
+units = "ft"
+derive_from = "well radius, or larger to absorb partial penetration and field-scale effects"
+source = ""

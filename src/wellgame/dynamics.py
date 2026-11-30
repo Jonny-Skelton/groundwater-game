@@ -27,16 +27,17 @@ def best_response_dynamics(game: InteractionGame, start=None, rng=None,
                            max_steps: int = 100_000) -> BRResult:
     rng = rng or np.random.default_rng()
     q = list(start) if start is not None else [rng.choice(a) for a in game.actions]
+    drawdown = game.drawdown(q)
     path = [game.potential(q)]
     steps = 0
     while steps < max_steps:
         moved = False
         for i in rng.permutation(game.N):
-            a, gain = game.best_deviation(q, i)
+            a, gain = game.best_deviation(q, i, drawdown)
             if gain > 1e-9:
-                q[i] = a
+                game.apply_move(q, i, a, drawdown)
                 steps += 1
-                path.append(game.potential(q))
+                path.append(path[-1] + gain)  # ΔΦ equals the mover's gain
                 moved = True
         if not moved:
             return BRResult(tuple(q), steps, path)

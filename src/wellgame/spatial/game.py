@@ -1,6 +1,6 @@
 """Spatial game construction and large-N solvers.
 
-The payoff model is InteractionGame with a non-uniform B, so payoffs,
+The payoff model is InteractionGame with a non-uniform G, so payoffs,
 welfare, the potential, the NE check and best-response dynamics all work
 already. What enumeration can't do at N in the hundreds:
 
@@ -11,22 +11,21 @@ already. What enumeration can't do at N in the hundreds:
   and hand it to a MIQP solver (e.g. OR-Tools CP-SAT with scaled integer
   coefficients, or Gurobi if licensed). Check against brute force for N ≤ 8.
 * Policies: uniform cap, uniform fee, and per-well Pigouvian fee
-  τ_i = k Σ_{j≠i} B_ji q_j at the optimum.
+  τ_i = k Σ_{j≠i} G_ji V_j at the optimum.
 """
 
 from __future__ import annotations
-
-import numpy as np
 
 from ..interaction import InteractionGame
 
 
 def build_spatial_game(revenue: list[dict[float, float]], actions: list[list[float]],
-                       B: np.ndarray, k: float, L0: float, tau=0.0,
-                       rebate_fee: bool = True) -> InteractionGame:
-    if not np.allclose(B, B.T):
-        raise ValueError("B must be symmetric for the potential-game guarantees")
-    return InteractionGame(revenue, actions, B, k, L0, tau, rebate_fee)
+                       G, k: float, L0, tau=0.0, rebate_fee: bool = True,
+                       acres=None) -> InteractionGame:
+    game = InteractionGame(revenue, actions, G, k, L0, tau, rebate_fee, acres)
+    if not game.is_symmetric:
+        raise ValueError("G must be symmetric for the potential-game guarantees")
+    return game
 
 
 def solve_spatial(game: InteractionGame, n_starts: int = 50, seed: int = 0):

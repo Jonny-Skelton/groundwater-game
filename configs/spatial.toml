@@ -1,0 +1,16 @@
+# Theis drawdown for the spatial model.
+#
+# T, t_p_days, r_eff_ft AND eps ARE PLACEHOLDERS. Replace them with sourced
+# values (see configs/calibration.toml) before quoting spatial results.
+
+[aquifer]
+T_ft2_day = 10000.0     # PLACEHOLDER: no sourced value yet
+S = 0.16                # statewide mean, USGS WRI 82-4014; not study-area specific
+
+[season]
+t_p_days = 90.0         # PLACEHOLDER: pumping days per season
+depth_in = 12.0         # PLACEHOLDER: depth applied, for sanity checks only
+
+[kernel]
+r_eff_ft = 1.0          # PLACEHOLDER: effective radius for the diagonal
+eps = 1e-3              # PLACEHOLDER: truncation tolerance
