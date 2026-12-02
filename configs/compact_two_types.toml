@@ -1,0 +1,35 @@
+# Spec A, two soil types: the reduced grid from the spec (theta in {0.9, 1.0,
+# 1.1}, w in {0, 0.5}), N <= 20. Two types at N = 20 on the fine grid have
+# about a million states per solve.
+#   good soil  [175, 230, 245] bu/acre -> [735, 966, 1029] $/acre
+#   sandy soil [120, 180, 200] bu/acre -> [504, 756, 840] $/acre
+
+[model]
+k = 0.025
+L0 = 125.0
+beta_scaling = "fixed_total"
+rebate_fee = true
+allocation = 12.5
+
+[[types]]
+name = "good_soil"
+share = 0.5
+revenue = { "6" = 735.0, "12" = 966.0, "18" = 1029.0 }
+
+[[types]]
+name = "sandy_soil"
+share = 0.5
+revenue = { "6" = 504.0, "12" = 756.0, "18" = 840.0 }
+
+[sweep_compact]
+N      = [2, 4, 10, 20]
+P      = [0, 25, 50, 100, 200, 400]
+theta  = [0.9, 1.0, 1.1]
+w      = [0.0, 0.5]
+beta   = [0.0, 0.1, 0.5]
+caps   = [9.0, 12.5]
+fees   = "auto"
+fee_points = 41
+fine_grid = [false, true]
+br_seeds = 50
+br_starts = [18.0, 12.0]

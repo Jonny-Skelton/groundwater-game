@@ -1,0 +1,39 @@
+# Spec C (specs/model-c-spatial-compact-game.md): spatial Compact game on the
+# real Upper Republican wells. Base values from configs/calibration.toml.
+
+[model]
+k = 0.025
+L0 = 125.0
+revenue = { "6" = 735.0, "12" = 966.0, "18" = 1029.0 }   # good soil
+wells = "data/processed/wells_upper_republican.csv"
+streams = "data/raw/urnrd_perennial_streams_nhdplus.geojson"
+T_ft2_day = 12000.0     # calibration.toml [T] (placeholder)
+S = 0.13                # calibration.toml [S]
+t_p_days = 45.0         # Theis season length for the lift matrix
+r_eff_ft = 100.0
+eps = 1e-3
+include_theis_lift = true
+
+[sweep]
+P = [0, 25, 50, 100, 200, 400]
+kappa = [0.8, 0.9, 1.0, 1.1, 1.2]
+w = [0.0, 0.5]
+t_years = [1, 5, 50]
+T_mult = [1.0]
+fee_points = 25
+caps = [6.0, 12.0]
+br_random_starts = 4
+
+[sensitivity]          # headline slice, T varied
+P = [100]
+kappa = [1.0]
+w = [0.0, 0.5]
+t_years = [5]
+T_mult = [0.5, 2.0]
+
+[smoke]                # one hard point, quick check that the script runs
+P = [100]
+kappa = [1.0]
+w = [0.0]
+t_years = [5]
+T_mult = [1.0]

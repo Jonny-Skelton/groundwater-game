@@ -1,0 +1,33 @@
+# Two soil types with the values in configs/calibration.toml. Change them there
+# first and copy them here, so the two files agree.
+#
+# Revenue = price x yield, at $4.20/bu:
+#   good soil  [175, 230, 245] bu/acre -> [735, 966, 1029] $/acre
+#   sandy soil [120, 180, 200] bu/acre -> [504, 756, 840] $/acre
+#
+# Two types make the state space grow as (N/2)^4, so keep N <= 20.
+
+[model]
+k = 0.025             # $ per (acre-inch · ft), calibration.toml [k]
+L0 = 125.0            # ft, calibration.toml [L0]
+beta_scaling = "fixed_total"
+rebate_fee = true
+
+[[types]]
+name = "good_soil"
+share = 0.5
+revenue = { "6" = 735.0, "12" = 966.0, "18" = 1029.0 }
+
+[[types]]
+name = "sandy_soil"
+share = 0.5
+revenue = { "6" = 504.0, "12" = 756.0, "18" = 840.0 }
+
+[sweep]
+N = [2, 4, 6, 10, 20]
+# 0.04 to 1.0 is calibration.toml's plausible range. 0 is the no-externality
+# baseline. 2 to 20 lie above that range: they show where a gap first appears.
+beta = [0.0, 0.04, 0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 10.0, 20.0]
+caps = [6.0, 12.0]
+fees = "auto"
+fee_points = 31

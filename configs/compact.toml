@@ -1,0 +1,30 @@
+# Spec A (model-a-compact-threshold-game.md): Compact threshold game, one type.
+#
+# Base values are Result 1's calibration (configs/calibration.toml) and stay
+# fixed. The single type is good soil: 12 -> 18 in gains $63/acre of revenue.
+#   good soil [175, 230, 245] bu/acre x $4.20 -> [735, 966, 1029] $/acre
+
+[model]
+k = 0.025             # $ per (acre-inch · ft), calibration.toml [k]
+L0 = 125.0            # ft, calibration.toml [L0]
+beta_scaling = "fixed_total"
+rebate_fee = true
+allocation = 12.5     # URNRD allocation, in/yr; threshold = theta x allocation
+
+[[types]]
+name = "good_soil"
+share = 1.0
+revenue = { "6" = 735.0, "12" = 966.0, "18" = 1029.0 }
+
+[sweep_compact]
+N      = [2, 3, 5, 10, 20, 35, 50]
+P      = [0, 25, 50, 100, 200, 400]     # $/acre per farmer, paid on overshoot
+theta  = [0.8, 0.9, 1.0, 1.1, 1.2]
+w      = [0.0, 0.25, 0.5, 1.0, 2.0]     # inches of qbar; 0 = hard threshold
+beta   = [0.0, 0.1, 0.5]
+caps   = [9.0, 12.5]                    # Q truncated at c (c itself becomes a level)
+fees   = "auto"                         # 0 to 1.5 x max MEC (see compact.fee_grid)
+fee_points = 41
+fine_grid = [false, true]
+br_seeds = 50
+br_starts = [18.0, 12.0]

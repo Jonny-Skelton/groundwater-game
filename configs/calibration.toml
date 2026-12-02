@@ -4,19 +4,19 @@
 # Owner: ____________
 
 [k]
-value = nan
+value = 0.025
 units = "$ per (acre-inch · ft of lift)"
 derive_from = "electricity or diesel price × pump efficiency; 1 acre-inch = 27,154 gal"
 source = ""
 
 [L0]
-value = nan
+value = 125
 units = "ft"
 derive_from = "typical depth to water in the study area (USGS / Nebraska DNR)"
 source = ""
 
 [price]
-value = nan
+value = 4.20
 units = "$/bu corn"
 derive_from = "USDA NASS Nebraska price received; state the year(s)"
 source = ""
@@ -26,18 +26,18 @@ source = ""
 # Candidates: published Nebraska corn water-production functions, or
 # DSSAT runs (see the bibliography, section D).
 levels_in = [6, 12, 18]
-good_soil_bu = [nan, nan, nan]
-sandy_soil_bu = [nan, nan, nan]
+good_soil_bu = [175, 230, 245]
+sandy_soil_bu = [120, 180, 200]
 source = ""
 
 [beta]
 # Swept, not claimed. Record the physically plausible range and why.
-plausible_range = [nan, nan]
+plausible_range = [0.04, 1.0]
 units = "ft of extra lift per acre-inch of average pumping"
 source = ""
 
 [T]
-value = nan
+value = 12000
 units = "ft²/day"
 derive_from = "RRCA groundwater model or USGS aquifer tests for the study area"
 source = ""
@@ -45,18 +45,63 @@ source = ""
 [S]
 # Statewide mean, not the study area. Replace with a local value: USGS WRI
 # 87-4044 maps specific yield for Chase, Perkins and northern Dundy counties.
-value = 0.16
+value = 0.13
 units = "dimensionless (specific yield)"
 source = "Pettijohn and Chen, USGS WRI 82-4014: 10-20% across most of Nebraska, mean 16%"
 
 [t_p]
-value = nan
+value = 45
 units = "days of pumping per season"
 derive_from = "irrigation season length; note Q = 3630 V / t_p assumes pumping every day"
 source = ""
 
 [r_eff]
-value = nan
+value = 100
 units = "ft"
 derive_from = "well radius, or larger to absorb partial penetration and field-scale effects"
+source = ""
+
+# ---- Spec A: Compact threshold game (swept, so these do not block runs) ----
+
+[stream_depletion_d]
+# Cancels out of the solver; only converts P to $ per acre-ft of depletion.
+value = nan
+units = "fraction of pumping that depletes streamflow"
+derive_from = "RRCA groundwater model documentation; Nebraska DNR depletion maps for the URNRD"
+source = ""
+
+[compact_theta]
+plausible_range = [nan, nan]
+units = "threshold / URNRD allocation (12.5 in/yr)"
+derive_from = "Nebraska DNR annual RRCA forecast reports: Compact allowance and recent balances"
+source = ""
+
+[compact_penalty_P]
+plausible_range = [nan, nan]
+units = "$/acre per farmer, paid when the basin overshoots"
+derive_from = "Kansas v. Nebraska (2015); NCORPE augmentation costs; URNRD Compact Call curtailment rules"
+source = ""
+
+# ---- Spec B: well-capacity dynamic game ----
+
+[gamma]
+plausible_range = [0.04, 0.12]
+nominal = 0.08
+units = "ft of saturated-thickness decline per inch of average pumping per year"
+source = "same quantity as beta_basin; storage change about 30% of pumpage (USGS WRI 87-4044)"
+
+[saturated_thickness]
+# b_0 - b_full is the sweep's "headroom"; b_full - b_min is its "span".
+headroom_ft = nan
+span_ft = nan
+derive_from = "UNL CSD groundwater reports, USGS High Plains water-level reports (b_0); Foster, Brozovic and Butler; KGS usable-lifetime work (b_full, b_min). Verify citations."
+source = ""
+
+[dryland_yield]
+# PROVISIONAL. Good soil uses the UNL SW dryland budget (ecofallow, so flag it).
+# Sandy soil's 100 bu is an unsourced placeholder: 130 bu would beat its
+# 120 bu at 6 in, which makes light irrigation lose money.
+good_soil_bu = 130
+sandy_soil_bu = 100
+derive_from = "NASS county dryland corn yields for Chase, Perkins, Dundy; UNL SW dryland budget"
 source = ""

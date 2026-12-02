@@ -1,0 +1,44 @@
+# Spec B (model-b-well-capacity-dynamic-game.md): well-capacity dynamic game.
+#
+# Base values from Result 1 (configs/calibration.toml) stay fixed. "single"
+# runs use the first type (good soil); "two" runs use both, N <= 20.
+# Revenue at any q is piecewise linear through (0, R_dry), (6, R6), (12, R12),
+# (18, R18), with R_dry = price x dryland_bu.
+
+[model]
+k = 0.025             # $ per (acre-inch · ft), calibration.toml [k]
+L0 = 125.0            # ft, calibration.toml [L0]
+price = 4.20          # $/bu, calibration.toml [price]
+
+[[types]]
+name = "good_soil"
+share = 0.5
+revenue = { "6" = 735.0, "12" = 966.0, "18" = 1029.0 }
+dryland_bu = 130      # PROVISIONAL: UNL SW dryland corn budget (ecofallow system)
+
+[[types]]
+name = "sandy_soil"
+share = 0.5
+revenue = { "6" = 504.0, "12" = 756.0, "18" = 840.0 }
+dryland_bu = 100      # PLACEHOLDER, unsourced. 130 would exceed sandy soil's
+                      # 120 bu at 6 in, making irrigation lose money; see
+                      # calibration.toml [dryland_yield].
+
+[sweep_dynamic]
+N        = [1, 2, 5, 10, 20, 50]
+gamma    = [0.04, 0.08, 0.12]
+headroom = [0, 20, 50, 100]      # b_0 - b_full, ft
+span     = [40, 80]              # b_full - b_min, ft (placeholder; see calibration)
+delta    = [0.90, 0.95, 0.97]
+T        = 50
+capacity_shape = ["linear", "quadratic"]
+types    = ["single", "two"]     # two-type runs: 2 <= N <= 20
+two_type_max_N = 20
+levels   = [6, 9, 12, 15, 18]    # in/season
+db       = 0.5                   # b-grid spacing, ft
+# Departures from the spec, each forced by a failed validation check (README):
+action_rule = "clip"             # choose a level, pump min(level, q_max(b))
+terminal    = "stationary"       # steady-state terminal value, not V_T = 0
+caps     = [9.0, 10.0, 11.0, 12.0, 12.5, 13.0, 14.0, 15.0, 18.0]
+fees     = "auto"                # 0 to 1.1 x steepest revenue slope
+fee_points = 21

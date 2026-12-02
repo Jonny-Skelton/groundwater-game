@@ -1,0 +1,67 @@
+"""Spec C checks on small synthetic instances, against brute force."""
+from itertools import product
+
+import numpy as np
+import pytest
+from scipy import sparse
+
+from wellgame.spatial.compact_spatial import SpatialCompact, glover_volume_fraction
+
+REV = {6.0: 735.0, 12.0: 966.0, 18.0: 1029.0}
+
+
+def game(n=6, seed=0, G=True, **kw):
+    rng = np.random.default_rng(seed)
+    A = rng.uniform(80, 160, n)
+    d = rng.uniform(0.05, 0.9, n)
+    Gm = None
+    if G:
+        M = rng.uniform(0, 2e-3, (n, n)); M = (M + M.T) / 2
+        Gm = sparse.csr_matrix(M)
+    return SpatialCompact(acres=A, d=d, revenue=REV, k=0.025, L0=125, G=Gm, **kw)
+
+
+def brute(g):
+    best = (-np.inf, None)
+    ne = []
+    for prof in product(g.levels, repeat=g.N):
+        q = np.array(prof)
+        W = g.welfare(q)
+        if W > best[0]:
+            best = (W, q)
+        if g.max_deviation_gain(q) <= 1e-9:
+            ne.append(q)
+    return best, ne
+
+
+def test_glover_limits():
+    assert glover_volume_fraction(0.0, 1e4, 0.1, 365) == pytest.approx(1.0)
+    f = glover_volume_fraction(np.array([100, 1000, 10000, 1e5]), 1e4, 0.13, 365 * 5)
+    assert np.all(np.diff(f) < 0) and f[-1] < 1e-3
+
+
+@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("P,kappa,w", [(100, 1.0, 0), (300, 0.9, 0), (100, 1.0, 0.5), (0, 1.0, 0)])
+def test_optimum_matches_brute_force(seed, P, kappa, w):
+    g = game(6, seed, P=P, kappa=kappa, w=w)
+    (Wb, _), _ = brute(g)
+    _, Wo = g.optimum(extra_starts=[6, 12])
+    assert Wo == pytest.approx(Wb, rel=1e-9, abs=1e-6)
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_br_endpoints_are_ne(seed):
+    g = game(6, seed, P=200, kappa=1.0)
+    _, ne = brute(g)
+    for start in (18, 12, 6):
+        q, _ = g.best_response_dynamics(start, seed=seed)
+        assert g.max_deviation_gain(q) <= 1e-9
+        assert any(np.array_equal(q, e) for e in ne)
+
+
+def test_cap_paper_rule_and_rebate():
+    g = game(4, 1, P=100, cap=12.5)
+    assert list(g.levels) == [6.0, 12.0]
+    g2 = game(4, 1, P=100, tau=5.0)
+    q = np.array([18, 12, 6, 18.0])
+    assert g2.welfare(q) == pytest.approx(game(4, 1, P=100).welfare(q))

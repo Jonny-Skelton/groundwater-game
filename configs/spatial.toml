@@ -1,16 +1,16 @@
 # Theis drawdown for the spatial model.
 #
-# T, t_p_days, r_eff_ft AND eps ARE PLACEHOLDERS. Replace them with sourced
-# values (see configs/calibration.toml) before quoting spatial results.
+# Aquifer and season values come from configs/calibration.toml. Change them
+# there first and copy them here, so the two files agree.
 
 [aquifer]
-T_ft2_day = 10000.0     # PLACEHOLDER: no sourced value yet
-S = 0.16                # statewide mean, USGS WRI 82-4014; not study-area specific
+T_ft2_day = 12000.0     # calibration.toml [T]
+S = 0.13                # calibration.toml [S], specific yield
 
 [season]
-t_p_days = 90.0         # PLACEHOLDER: pumping days per season
-depth_in = 12.0         # PLACEHOLDER: depth applied, for sanity checks only
+t_p_days = 45.0         # calibration.toml [t_p]
+depth_in = 12.0         # depth applied in check_drawdown.py's report only
 
 [kernel]
-r_eff_ft = 1.0          # PLACEHOLDER: effective radius for the diagonal
-eps = 1e-3              # PLACEHOLDER: truncation tolerance
+r_eff_ft = 100.0        # calibration.toml [r_eff]
+eps = 1e-3              # truncation tolerance: a numerical setting, not data

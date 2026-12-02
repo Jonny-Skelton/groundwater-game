@@ -107,7 +107,7 @@ def recovery_vs_beta(summary, out, N):
 def fee_curve(policies, summary, out, N, beta):
     rows = [r for r in policies if int(r["N"]) == N and num(r["beta"]) == beta and r["policy"] == "fee"]
     if not rows:
-        print(f"fee_curve: no rows at N={N}, β={beta}; skipped")
+        print(f"fee_curve: no rows at N={N}, beta={beta}; skipped")
         return
     rows.sort(key=lambda r: num(r["value"]))
     tau = [num(r["value"]) for r in rows]
@@ -135,7 +135,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("results")
     ap.add_argument("--N", type=int, default=None, help="N for the 1-D plots (default: largest)")
-    ap.add_argument("--beta", type=float, default=None, help="β for the fee curve (default: largest)")
+    ap.add_argument("--beta", type=float, default=None, help="beta for the fee curve (default: largest)")
     a = ap.parse_args()
     out = Path(a.results)
     summary, policies = read(out / "summary.csv"), read(out / "policies.csv")

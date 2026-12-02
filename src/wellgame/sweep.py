@@ -104,6 +104,6 @@ def run(cfg: dict, outdir: str | Path, verbose: bool = True) -> Path:
                                      recovery_best=r.recovery_best,
                                      n_ne=r.n_ne, Q_worst=r.Q_worst))
                 if verbose:
-                    print(f"N={N:>3} β={beta:>5}: gap={ev.gap:9.2f}  "
+                    print(f"N={N:>3} beta={beta:>5}: gap={ev.gap:9.2f}  "
                           f"states={base.n_states:>7}  ({time.time() - t0:5.1f}s)")
     return outdir
