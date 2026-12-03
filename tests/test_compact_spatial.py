@@ -65,3 +65,20 @@ def test_cap_paper_rule_and_rebate():
     g2 = game(4, 1, P=100, tau=5.0)
     q = np.array([18, 12, 6, 18.0])
     assert g2.welfare(q) == pytest.approx(game(4, 1, P=100).welfare(q))
+
+
+@pytest.mark.parametrize("seed", range(3))
+@pytest.mark.parametrize("frac", [0.6, 0.8, 0.95])
+def test_greedy_knapsack_close_to_milp(seed, frac):
+    """Large-N path: greedy LP rounding within 0.05% of the exact MILP value."""
+    rng = np.random.default_rng(seed)
+    n = 300
+    d = rng.uniform(0, 0.9, n); d[rng.random(n) < 0.25] = 0.0   # many zero-depletion wells
+    g = SpatialCompact(acres=rng.uniform(60, 160, n), d=d, revenue=REV, k=0.025, L0=125)
+    B = frac * g.dA.sum() * 18
+    val = g._own_values()
+    def V(q):
+        return float(val[np.arange(n), np.searchsorted(g.levels, q)].sum())
+    qg, qm = g._greedy_under_threshold(B), g._milp_exact(B)
+    assert g.depletion(qg) <= B + 1e-6
+    assert V(qg) >= V(qm) * (1 - 5e-4)

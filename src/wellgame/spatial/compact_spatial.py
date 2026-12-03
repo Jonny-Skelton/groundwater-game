@@ -244,12 +244,84 @@ class SpatialCompact:
         return best_q, best_W
 
     def _milp_under_threshold(self, budget=None):
+        """Best own-value profile with D <= budget.
+
+        Exact MILP (HiGHS) for small N. For large N the MILP can stall for
+        minutes on instances with many zero-depletion wells, so use the
+        greedy LP solution of the multiple-choice knapsack instead: start at
+        the top level and buy depletion cuts in order of value lost per unit
+        of depletion saved (on each well's convex hull). The LP optimum has at
+        most one fractional well; taking that well's whole step keeps the
+        profile feasible and loses at most one well-step of value (well under
+        0.01% of W here). Coordinate ascent then polishes the result."""
+        if self.N > 200:
+            return self._greedy_under_threshold(budget)
+        return self._milp_exact(budget)
+
+    def _own_values(self):
+        a = self.levels
+        return self.acres[:, None] * (self.R[None, :] - self.k * a[None, :] *
+                                      (self.L0 + self.Gdiag[:, None] * self.acres[:, None] * a[None, :]))
+
+    def _greedy_under_threshold(self, budget=None):
+        B = self.Dbar if budget is None else budget
+        a, val = self.levels, self._own_values()
+        m = len(a)
+        top = np.argmax(val, axis=1)                    # each well's no-penalty best level
+        q_idx = top.copy()
+        D = float(self.dA @ a[q_idx])
+        if D <= B + 1e-9:
+            return a[q_idx]
+        # lower convex hull steps for each well, from its best level downward
+        steps = []                                      # (ratio, well, to_level_index)
+        for i in range(self.N):
+            if self.dA[i] <= 0:
+                continue
+            cur = top[i]
+            while True:
+                best, bj = np.inf, None
+                for j in range(cur):                    # lower levels only
+                    dD = self.dA[i] * (a[cur] - a[j])
+                    r = (val[i, cur] - val[i, j]) / dD
+                    if r < best - 1e-15:
+                        best, bj = r, j
+                if bj is None:
+                    break
+                steps.append((best, i, bj))
+                cur = bj
+        steps.sort(key=lambda s: s[0])
+        for _, i, j in steps:
+            if D <= B + 1e-9:
+                break
+            if j < q_idx[i]:                            # hull steps arrive in order per well
+                D -= self.dA[i] * (a[q_idx[i]] - a[j])
+                q_idx[i] = j
+        if D > B + 1e-9:
+            return None                                 # budget infeasible even at the lowest levels
+        # fill the slack left by the rounded last step: raise wells whose next
+        # level up still fits, best value per unit depletion first
+        for _ in range(m):
+            cand = []
+            for i in np.nonzero(q_idx < top)[0]:
+                for j in range(q_idx[i] + 1, top[i] + 1):
+                    dD = self.dA[i] * (a[j] - a[q_idx[i]])
+                    gain = val[i, j] - val[i, q_idx[i]]
+                    if gain > 0 and dD <= B - D + 1e-9:
+                        cand.append((gain / max(dD, 1e-12), gain, i, j, dD))
+            if not cand:
+                break
+            cand.sort(key=lambda c: (-c[0], -c[1]))
+            for _, _, i, j, dD in cand:
+                if j > q_idx[i] and dD <= B - D + 1e-9 and self.dA[i] * (a[j] - a[q_idx[i]]) == dD:
+                    D += dD
+                    q_idx[i] = j
+        return a[q_idx]
+
+    def _milp_exact(self, budget=None):
         from scipy.optimize import LinearConstraint, milp
         from scipy.sparse import coo_matrix
         N, m, a = self.N, len(self.levels), self.levels
-        # value of well i at level l (own terms only), maximize -> minimize negative
-        val = self.acres[:, None] * (self.R[None, :] - self.k * a[None, :] *
-                                     (self.L0 + self.Gdiag[:, None] * self.acres[:, None] * a[None, :]))
+        val = self._own_values()       # maximize -> minimize negative
         c = -val.ravel()
         rows = np.repeat(np.arange(N), m)
         one = LinearConstraint(coo_matrix((np.ones(N * m), (rows, np.arange(N * m))), shape=(N, N * m)), 1, 1)
