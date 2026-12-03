@@ -95,12 +95,18 @@ class SpatialCompact:
     G: object = None                  # sparse symmetric Theis matrix (ft per acre-inch) or None
     cap: float | None = None          # uniform cap, paper rule: drop levels above it
     allocation: float = ALLOCATION
+    d_floor: float = 1e-6             # d below this counts as 0 (see __post_init__)
     levels: np.ndarray = field(init=False)
     R: np.ndarray = field(init=False)
 
     def __post_init__(self):
         self.acres = np.asarray(self.acres, float)
-        self.d = np.asarray(self.d, float)
+        # Far wells have d ~ 1e-10 at short horizons. Left in, best response
+        # fills the last sliver of slack under a hard threshold with them until
+        # D sits within float rounding of Dbar, and whether that profile is
+        # over or under then depends on summation order. Their depletion is
+        # economically nil, so treat it as zero.
+        self.d = np.where(np.asarray(self.d, float) < self.d_floor, 0.0, np.asarray(self.d, float))
         lv = sorted(self.revenue)
         if self.cap is not None:
             lv = [q for q in lv if q <= self.cap + 1e-12]
@@ -125,15 +131,15 @@ class SpatialCompact:
     def with_(self, **kw) -> "SpatialCompact":
         base = dict(acres=self.acres, d=self.d, revenue=self.revenue, k=self.k, L0=self.L0,
                     P=self.P, kappa=self.kappa, w=self.w, tau=self.tau, G=self.G,
-                    cap=self.cap, allocation=self.allocation)
+                    cap=self.cap, allocation=self.allocation, d_floor=self.d_floor)
         base.update(kw)
         return SpatialCompact(**base)
 
     # ---- pieces
     def phi(self, D):
         D = np.asarray(D, float)
-        if self.w == 0:
-            return (D > self.Dbar + 1e-9).astype(float)
+        if self.w == 0:   # relative tolerance, so float noise in D can't flip phi
+            return (D > self.Dbar * (1 + 1e-9) + 1e-9).astype(float)
         z = (D - self.Dbar) / (self.w * self.scale)
         return 0.5 * (1 + np.tanh(z / 2))          # logistic, overflow-safe
 
@@ -191,6 +197,7 @@ class SpatialCompact:
                 if v[b] > v[cur] + tol:
                     D = self._move(i, q, self.levels[b], D, h)
                     moved += 1
+            D = self.depletion(q)          # resync: no drift from incremental updates
             if moved == 0:
                 return q, sweep
         raise RuntimeError("best-response dynamics did not converge")

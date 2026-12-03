@@ -82,3 +82,15 @@ def test_greedy_knapsack_close_to_milp(seed, frac):
     qg, qm = g._greedy_under_threshold(B), g._milp_exact(B)
     assert g.depletion(qg) <= B + 1e-6
     assert V(qg) >= V(qm) * (1 - 5e-4)
+
+
+def test_hard_threshold_certificates_with_near_zero_depletion():
+    """Regression: far wells (d ~ 1e-10) used to park D within float noise of
+    Dbar, so BR endpoints failed their own deviation certificate."""
+    rng = np.random.default_rng(7)
+    n = 400
+    d = np.where(rng.random(n) < 0.4, rng.uniform(1e-14, 1e-8, n), rng.uniform(0.01, 0.9, n))
+    g = SpatialCompact(acres=rng.uniform(60, 160, n), d=d, revenue=REV, k=0.025, L0=125, P=100, kappa=1.0)
+    for start in (18, 12):
+        q, _ = g.best_response_dynamics(start, seed=1)
+        assert g.max_deviation_gain(q) <= 1e-9
